@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>John Doe for Mayor — Donate</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #1d1d1f; --grey1: #f5f5f7; --grey2: #e8e8ed;
+    --grey3: #d2d2d7; --grey4: #86868b; --grey5: #6e6e73;
+    --blue: #0071e3; --blue-hover: #0077ed; --blue-light: #e8f0fb;
+    --red: #ff3b30; --green: #28cd41; --amber: #ff9500; --white: #ffffff;
+    --radius-sm: 8px; --radius-md: 12px; --radius-lg: 18px; --radius-xl: 24px;
+    --font: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font); background: var(--white); color: var(--black); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.85); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.08); height: 52px; display: flex; align-items: center; justify-content: center; }
+  .nav-inner { max-width: 980px; width: 100%; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { font-size: 17px; font-weight: 600; color: var(--black); text-decoration: none; letter-spacing: -0.3px; }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { font-size: 13px; color: var(--grey5); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--black); }
+  .nav-cta { font-size: 13px; font-weight: 500; background: var(--blue); color: white; padding: 7px 16px; border-radius: 980px; text-decoration: none; transition: background 0.2s; }
+  .nav-cta:hover { background: var(--blue-hover); }
+
+  /* HERO */
+  .hero { background: var(--grey1); padding: 72px 22px 60px; text-align: center; }
+  .hero-eyebrow { font-size: 13px; font-weight: 600; color: var(--blue); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 700; letter-spacing: -1.5px; line-height: 1.07; color: var(--black); max-width: 600px; margin: 0 auto 16px; }
+  .hero-sub { font-size: 19px; color: var(--grey5); font-weight: 400; line-height: 1.5; max-width: 460px; margin: 0 auto 28px; letter-spacing: -0.2px; }
+  .hero-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .hero-badge { font-size: 13px; font-weight: 500; background: white; color: var(--grey5); border: 1px solid var(--grey3); padding: 6px 14px; border-radius: 980px; }
+  .hero-badge.blue { background: var(--blue-light); color: var(--blue); border-color: transparent; }
+
+  /* STEPPER — 2 steps */
+  .stepper-wrap { background: var(--white); border-bottom: 1px solid var(--grey2); padding: 0 22px; display: flex; justify-content: center; }
+  .stepper { max-width: 980px; width: 100%; display: flex; align-items: center; padding: 18px 0; }
+  .step { display: flex; align-items: center; gap: 9px; flex: 1; }
+  .step:last-child { flex: 0; }
+  .step-circle { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--grey3); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--grey4); transition: all 0.3s; flex-shrink: 0; }
+  .step.active .step-circle { border-color: var(--blue); background: var(--blue); color: white; }
+  .step.done .step-circle { border-color: var(--green); background: var(--green); color: white; font-size: 14px; }
+  .step-label { font-size: 13px; font-weight: 500; color: var(--grey4); transition: color 0.3s; white-space: nowrap; }
+  .step.active .step-label { color: var(--black); }
+  .step.done .step-label { color: var(--grey5); }
+  .step-line { flex: 1; height: 1px; background: var(--grey2); margin: 0 12px; transition: background 0.3s; }
+  .step-line.done { background: var(--green); }
+
+  /* MAIN */
+  .main { max-width: 980px; margin: 0 auto; padding: 44px 22px 80px; display: grid; grid-template-columns: 1fr 360px; gap: 44px; align-items: start; }
+
+  /* STEP PANELS */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; animation: fadeUp 0.35s ease both; }
+
+  /* CARDS */
+  .section-card { background: var(--white); border: 1px solid var(--grey2); border-radius: var(--radius-xl); padding: 28px 32px; margin-bottom: 12px; transition: border-color 0.2s; }
+  .section-card:hover { border-color: var(--grey3); }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey4); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .req-dot { display: inline-block; width: 5px; height: 5px; background: var(--red); border-radius: 50%; }
+  .card-divider { height: 1px; background: var(--grey2); margin: 24px 0; }
+
+  /* AMOUNT */
+  .amount-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; margin-bottom: 16px; }
+  .amt { background: var(--grey1); border: 1.5px solid transparent; border-radius: var(--radius-md); padding: 14px 8px; text-align: center; font-size: 17px; font-weight: 600; cursor: pointer; color: var(--black); transition: all 0.18s; letter-spacing: -0.3px; user-select: none; }
+  .amt:hover { background: var(--grey2); }
+  .amt.active { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+  .amt-sub { font-size: 11px; font-weight: 400; color: var(--grey4); display: block; margin-top: 2px; }
+  .custom-wrap { position: relative; }
+  .custom-wrap .dollar { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 17px; font-weight: 600; color: var(--grey4); pointer-events: none; }
+  .custom-wrap input { width: 100%; padding: 14px 16px 14px 30px; font-size: 17px; font-weight: 500; font-family: var(--font); border: 1.5px solid var(--grey3); border-radius: var(--radius-md); outline: none; transition: border-color 0.2s, background 0.2s; color: var(--black); background: var(--grey1); letter-spacing: -0.3px; }
+  .custom-wrap input:focus { border-color: var(--blue); background: white; }
+  .custom-wrap input::placeholder { color: var(--grey3); }
+  .limit-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 7px; }
+  .limit-label-txt { font-size: 12px; color: var(--grey4); }
+  .limit-val { font-size: 12px; font-weight: 600; color: var(--black); }
+  .limit-track { height: 4px; background: var(--grey2); border-radius: 2px; overflow: hidden; }
+  .limit-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.35s ease, background 0.2s; }
+
+  /* ALERTS */
+  .alert { border-radius: var(--radius-sm); padding: 12px 16px; font-size: 13px; line-height: 1.5; margin-top: 12px; display: none; }
+  .alert-red { background: #fff2f1; color: #c00; border: 1px solid #ffc9c7; }
+  .alert-amber { background: #fff8ec; color: #a05000; border: 1px solid #ffd89a; }
+
+  /* FORM FIELDS */
+  .field-group { display: grid; gap: 10px; margin-bottom: 10px; }
+  .field-group.cols2 { grid-template-columns: 1fr 1fr; }
+  .field-group.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--grey5); letter-spacing: 0.01em; }
+  .field label .req { color: var(--red); margin-left: 2px; }
+  .field input, .field select { padding: 12px 14px; font-size: 15px; font-family: var(--font); border: 1.5px solid var(--grey3); border-radius: var(--radius-sm); outline: none; transition: border-color 0.2s, background 0.2s; color: var(--black); background: var(--grey1); -webkit-appearance: none; appearance: none; letter-spacing: -0.2px; }
+  .field input:focus, .field select:focus { border-color: var(--blue); background: white; }
+  .field input::placeholder { color: var(--grey3); }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2386868b' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  /* BANNERS */
+  .self-fund-note { background: var(--grey1); border-radius: var(--radius-md); padding: 14px 18px; font-size: 13px; color: var(--grey5); line-height: 1.6; margin-bottom: 18px; border: 1px solid var(--grey2); }
+  .self-fund-note a { color: var(--blue); text-decoration: none; }
+  .ineligible-banner { background: #fff8ec; border: 1px solid #ffd89a; border-radius: var(--radius-md); padding: 14px 18px; font-size: 13px; color: #7a4500; line-height: 1.6; margin-top: 16px; }
+
+  /* PAYMENT TABS */
+  .pay-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 20px; }
+  .pay-tab { background: var(--grey1); border: 1.5px solid transparent; border-radius: var(--radius-md); padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.18s; }
+  .pay-tab:hover { background: var(--grey2); }
+  .pay-tab.active { background: var(--blue-light); border-color: var(--blue); }
+  .pay-tab-icon { font-size: 20px; display: block; margin-bottom: 6px; line-height: 1; }
+  .pay-tab-label { font-size: 12px; font-weight: 600; color: var(--grey5); }
+  .pay-tab.active .pay-tab-label { color: var(--blue); }
+  .pay-panel { display: none; }
+  .pay-panel.active { display: block; }
+  .etransfer-box { background: var(--grey1); border: 1px solid var(--grey2); border-radius: var(--radius-md); padding: 20px; }
+  .etransfer-title { font-size: 13px; font-weight: 600; color: var(--grey5); margin-bottom: 8px; }
+  .etransfer-email { font-size: 18px; font-weight: 600; color: var(--blue); letter-spacing: -0.3px; margin-bottom: 14px; font-family: "SF Mono","Fira Code",monospace; }
+  .etransfer-divider { height: 1px; background: var(--grey2); margin: 14px 0; }
+  .etransfer-note { font-size: 13px; color: var(--grey5); line-height: 1.6; }
+  .receipt-row { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-top: 1px solid var(--grey2); margin-top: 6px; cursor: pointer; }
+  .receipt-label { font-size: 14px; color: var(--black); flex: 1; }
+  .receipt-sub { font-size: 12px; color: var(--grey4); }
+
+  /* CHECKS & SELECT ALL */
+  .check-list { display: flex; flex-direction: column; gap: 14px; }
+  .select-all-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--grey2); }
+  .select-all-label { font-size: 14px; font-weight: 600; color: var(--black); }
+  .select-all-btn { font-size: 13px; font-weight: 500; color: var(--blue); background: var(--blue-light); border: none; padding: 7px 16px; border-radius: 980px; cursor: pointer; font-family: var(--font); transition: background 0.15s; }
+  .select-all-btn:hover { background: #d5e8f9; }
+  .check-item { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .check-item input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; border: 1.5px solid var(--grey3); border-radius: 5px; appearance: none; -webkit-appearance: none; background: var(--grey1); cursor: pointer; margin-top: 1px; transition: all 0.15s; position: relative; }
+  .check-item input[type="checkbox"]:checked { background: var(--blue); border-color: var(--blue); }
+  .check-item input[type="checkbox"]:checked::after { content: ''; position: absolute; top: 3px; left: 6px; width: 4px; height: 8px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg); }
+  .check-text { flex: 1; }
+  .check-main { font-size: 14px; color: var(--black); line-height: 1.5; letter-spacing: -0.1px; }
+  .check-sub-text { font-size: 12px; color: var(--grey4); margin-top: 2px; line-height: 1.4; }
+
+  /* REVIEW ROWS */
+  .review-group { margin-bottom: 20px; }
+  .review-group-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey4); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .review-edit { font-size: 11px; color: var(--blue); cursor: pointer; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .review-edit:hover { text-decoration: underline; }
+  .review-row { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--grey2); font-size: 14px; }
+  .review-row:last-child { border-bottom: none; }
+  .review-row-label { color: var(--grey5); }
+  .review-row-value { font-weight: 500; color: var(--black); text-align: right; max-width: 60%; }
+
+  /* NAV BUTTONS */
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-primary { flex: 1; padding: 15px; background: var(--blue); color: white; border: none; border-radius: 980px; font-size: 16px; font-weight: 600; cursor: pointer; letter-spacing: -0.3px; font-family: var(--font); transition: background 0.2s, transform 0.1s; }
+  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { padding: 15px 24px; background: var(--grey1); color: var(--black); border: none; border-radius: 980px; font-size: 16px; font-weight: 600; cursor: pointer; letter-spacing: -0.3px; font-family: var(--font); transition: background 0.2s; }
+  .btn-secondary:hover { background: var(--grey2); }
+
+  /* SUCCESS */
+  .success-wrap { text-align: center; padding: 48px 32px; }
+  .success-icon { width: 72px; height: 72px; border-radius: 50%; background: #eafaf0; margin: 0 auto 24px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .success-title { font-size: 28px; font-weight: 700; letter-spacing: -0.8px; color: var(--black); margin-bottom: 12px; }
+  .success-sub { font-size: 16px; color: var(--grey5); line-height: 1.6; max-width: 380px; margin: 0 auto 28px; }
+  .success-id { font-family: "SF Mono","Fira Code",monospace; font-size: 13px; color: var(--grey4); background: var(--grey1); border-radius: var(--radius-sm); padding: 8px 16px; display: inline-block; margin-bottom: 28px; }
+  .success-rows { background: var(--grey1); border-radius: var(--radius-lg); padding: 16px 20px; text-align: left; max-width: 360px; margin: 0 auto; }
+  .success-row { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--grey2); }
+  .success-row:last-child { border-bottom: none; }
+  .success-row-label { color: var(--grey5); }
+  .success-row-value { font-weight: 600; color: var(--black); }
+
+  /* SIDEBAR */
+  .sidebar { position: sticky; top: 72px; }
+  .summary-card { background: var(--grey1); border: 1px solid var(--grey2); border-radius: var(--radius-xl); padding: 28px 28px 24px; margin-bottom: 12px; }
+  .summary-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey4); margin-bottom: 20px; }
+  .summary-amount { font-size: 44px; font-weight: 700; letter-spacing: -2px; color: var(--black); line-height: 1; margin-bottom: 6px; }
+  .summary-amount-sub { font-size: 13px; color: var(--grey4); margin-bottom: 24px; }
+  .summary-rows { display: flex; flex-direction: column; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--grey2); font-size: 14px; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row-label { color: var(--grey5); }
+  .summary-row-value { font-weight: 500; color: var(--black); }
+  .summary-row-value.green { color: #1a8f2d; }
+  .summary-row-value.blue { color: var(--blue); }
+  .secure-note { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 14px; font-size: 12px; color: var(--grey4); }
+  .secure-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .progress-steps { display: flex; gap: 6px; margin-bottom: 18px; }
+  .progress-pip { flex: 1; height: 3px; border-radius: 2px; background: var(--grey2); transition: background 0.3s; }
+  .progress-pip.done { background: var(--green); }
+  .progress-pip.active { background: var(--blue); }
+  .filing-card { background: var(--white); border: 1px solid var(--grey2); border-radius: var(--radius-xl); padding: 22px 24px; }
+  .filing-title { font-size: 13px; font-weight: 700; color: var(--black); letter-spacing: -0.2px; }
+  .filing-rows { display: flex; flex-direction: column; gap: 10px; }
+  .filing-item { display: flex; gap: 10px; align-items: flex-start; }
+  .filing-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .filing-text { font-size: 12px; color: var(--grey5); line-height: 1.5; }
+  .filing-text strong { color: var(--black); font-weight: 600; display: block; margin-bottom: 1px; font-size: 13px; }
+
+  /* FOOTER */
+  footer { background: var(--grey1); border-top: 1px solid var(--grey2); padding: 40px 22px; }
+  .footer-inner { max-width: 980px; margin: 0 auto; }
+  .footer-inner p { font-size: 12px; color: var(--grey4); line-height: 1.7; max-width: 760px; }
+  .footer-inner p + p { margin-top: 10px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 760px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .amount-grid { grid-template-columns: repeat(3,1fr); }
+    .field-group.cols3 { grid-template-columns: 1fr 1fr; }
+    nav .nav-links { display: none; }
+    .stepper { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">John Doe 2026</a>
+    <div class="nav-links">
+      <a href="#">Platform</a><a href="#">Team</a><a href="#">Events</a><a href="#">News</a>
+    </div>
+    <a class="nav-cta" href="#">Donate</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">2026 Municipal Election</p>
+  <h1>Support John Doe.</h1>
+  <p class="hero-sub">Every contribution powers community-first leadership. Join thousands of your city residents making their voices heard.</p>
+  <div class="hero-badges">
+    <span class="hero-badge blue">Municipal Elections Act Compliant</span>
+    <span class="hero-badge">$1,200 max per contributor</span>
+    <span class="hero-badge">Individuals only</span>
+    <span class="hero-badge">Public record filed with Municipal Clerk</span>
+  </div>
+</div>
+
+<!-- STEPPER — 3 steps -->
+<div class="stepper-wrap">
+  <div class="stepper">
+    <div class="step active" id="stepper-1">
+      <div class="step-circle" id="sc-1">1</div>
+      <span class="step-label">Amount &amp; info</span>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step" id="stepper-2">
+      <div class="step-circle" id="sc-2">2</div>
+      <span class="step-label">Declarations</span>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" id="stepper-3">
+      <div class="step-circle" id="sc-3">3</div>
+      <span class="step-label">Payment</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="form-col">
+
+    <!-- ===================== PAGE 1: AMOUNT + PAYMENT + NAME ===================== -->
+    <div class="step-panel active" id="panel-step-1">
+
+      <!-- AMOUNT -->
+      <div class="section-card">
+        <div class="section-label">Donation amount <span class="req-dot"></span></div>
+        <div class="amount-grid">
+          <div class="amt" onclick="selAmt(this,25)">$25<span class="amt-sub">Supporter</span></div>
+          <div class="amt" onclick="selAmt(this,50)">$50<span class="amt-sub">Friend</span></div>
+          <div class="amt active" onclick="selAmt(this,100)">$100<span class="amt-sub">Advocate</span></div>
+          <div class="amt" onclick="selAmt(this,250)">$250<span class="amt-sub">Champion</span></div>
+          <div class="amt" onclick="selAmt(this,500)">$500<span class="amt-sub">Leader</span></div>
+          <div class="amt" onclick="selAmt(this,1200)">$1,200<span class="amt-sub">Visionary</span></div>
+        </div>
+        <div class="custom-wrap">
+          <span class="dollar">$</span>
+          <input type="number" id="custom-amt" placeholder="Custom amount" min="1" max="1200" oninput="updAmt(this.value)" />
+        </div>
+        <div class="limit-row">
+          <span class="limit-label-txt">Contribution toward legal limit</span>
+          <span class="limit-val" id="limit-val">$100 of $1,200</span>
+        </div>
+        <div class="limit-track"><div class="limit-fill" id="limit-fill" style="width:8.33%"></div></div>
+        <div class="alert alert-red" id="alert-over">This amount exceeds the $1,200 per-candidate contribution limit under the Municipal Elections Act, 1996. Please reduce your donation.</div>
+      </div>
+
+
+      <!-- YOUR INFORMATION -->
+      <div class="section-card">
+        <div class="section-label">Your information <span class="req-dot"></span></div>
+        <div class="self-fund-note">
+          <strong>Candidate or spouse?</strong> Self-funding limits under section 88.9 of the Municipal Elections Act are formula-based and differ between mayor and councillor offices. <a href="#">Contact our financial agent</a> before contributing.
+        </div>
+        <div class="field-group cols2">
+          <div class="field">
+            <label>Legal first name <span class="req">*</span></label>
+            <input type="text" id="f-first" placeholder="First name" oninput="syncSidebar()" />
+          </div>
+          <div class="field">
+            <label>Legal last name <span class="req">*</span></label>
+            <input type="text" id="f-last" placeholder="Last name" oninput="syncSidebar()" />
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label>Residential address <span class="req">*</span></label>
+            <input type="text" id="f-addr" placeholder="Street address" />
+          </div>
+        </div>
+        <div class="field-group cols3">
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <input type="text" id="f-city" placeholder="City" />
+          </div>
+          <div class="field">
+            <label>Province <span class="req">*</span></label>
+            <select id="f-prov"><option>Ontario</option><option>Alberta</option><option>BC</option><option>Other</option></select>
+          </div>
+          <div class="field">
+            <label>Postal code <span class="req">*</span></label>
+            <input type="text" id="f-post" placeholder="A1A 1A1" maxlength="7" />
+          </div>
+        </div>
+        <div class="field-group cols2">
+          <div class="field">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" id="f-email" placeholder="your@email.com" />
+          </div>
+          <div class="field">
+            <label>Phone <span class="req">*</span></label>
+            <input type="tel" id="f-phone" placeholder="(416) 555-0100" />
+          </div>
+        </div>
+        <div class="ineligible-banner">
+          <strong>Eligibility reminder:</strong> Only individuals normally resident in Ontario may contribute to this campaign. Corporate and trade union contributions to municipal candidates are prohibited under the Municipal Elections Act as amended.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="goTo(2)">Continue to declarations →</button>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE 2: DECLARATIONS + CONFIRMATION ===================== -->
+    <div class="step-panel" id="panel-step-2">
+
+      <!-- DECLARATIONS -->
+      <div class="section-card">
+        <div class="section-label">Eligibility declarations <span class="req-dot"></span></div>
+        <p style="font-size:14px;color:var(--grey5);margin-bottom:20px;line-height:1.6;">Please confirm each of the following. All declarations are required by the Municipal Elections Act, 1996.</p>
+
+        <div class="select-all-row">
+          
+          <button class="select-all-btn" id="select-all-btn" onclick="selectAll()">Select all</button>
+        </div>
+
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="decl" onchange="onDeclChange()" />
+            <div class="check-text">
+              <div class="check-main">I am an individual normally resident in Ontario</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="decl" onchange="onDeclChange()" />
+            <div class="check-text">
+              <div class="check-main">My total contributions to this candidate do not exceed $1,200 in this election</div>
+              <div class="check-sub-text">Includes money, goods, and services at fair market value</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="decl" onchange="onDeclChange()" />
+            <div class="check-text">
+              <div class="check-main">I am not a corporation or trade union, and not contributing on behalf of one</div>
+              <div class="check-sub-text">Corporate and union contributions to municipal candidates are prohibited</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="decl" onchange="onDeclChange()" />
+            <div class="check-text">
+              <div class="check-main">I am contributing from my own personal funds</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="decl" onchange="onDeclChange()" />
+            <div class="check-text">
+              <div class="check-main">I understand this contribution will be publicly disclosed in the Form 4 Financial Statement filed with the Municipal Clerk</div>
+              <div class="check-sub-text">Filing deadline: last Friday in March following the election year, at 2:00 p.m.</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="decl" onchange="onDeclChange()" />
+            <div class="check-text">
+              <div class="check-main">I consent to my personal information being collected for Municipal Elections Act campaign finance reporting</div>
+            </div>
+          </label>
+        </div>
+        <div class="alert alert-red" id="alert-decl" style="margin-top:16px;">Please confirm all declarations to continue.</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goTo(1)">← Back</button>
+        <button class="btn-primary" onclick="validateDecl()">Continue to payment →</button>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE 3: PAYMENT ===================== -->
+    <div class="step-panel" id="panel-step-3">
+
+      <div class="section-card">
+        <div class="section-label">Payment method</div>
+        <div class="pay-tabs">
+          <div class="pay-tab active" onclick="setTab(this,'card')">
+            <span class="pay-tab-icon">💳</span>
+            <span class="pay-tab-label">Credit card</span>
+          </div>
+          <div class="pay-tab" onclick="setTab(this,'cheque')">
+            <span class="pay-tab-icon">📄</span>
+            <span class="pay-tab-label">Digital cheque</span>
+          </div>
+          <div class="pay-tab" onclick="setTab(this,'etransfer')">
+            <span class="pay-tab-icon">📲</span>
+            <span class="pay-tab-label">e-Transfer</span>
+          </div>
+        </div>
+
+        <div id="panel-card" class="pay-panel active" style="display:block;">
+          <div class="field-group">
+            <div class="field"><label>Cardholder name</label><input type="text" id="cc-name" placeholder="Name as it appears on card" /></div>
+          </div>
+          <div class="field-group">
+            <div class="field"><label>Card number</label><input type="text" id="cc-num" placeholder="•••• •••• •••• ••••" maxlength="19" oninput="fmtCard(this)" /></div>
+          </div>
+          <div class="field-group cols2">
+            <div class="field"><label>Expiry</label><input type="text" id="cc-exp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)" /></div>
+            <div class="field"><label>CVV</label><input type="text" id="cc-cvv" placeholder="•••" maxlength="4" /></div>
+          </div>
+          <p style="font-size:12px;color:var(--grey4);margin-top:10px;line-height:1.5;">Card data is tokenized and not stored. A receipt with transaction ID is issued immediately.</p>
+        </div>
+
+        <div id="panel-cheque" class="pay-panel" style="display:none;">
+          <div class="field-group cols2">
+            <div class="field"><label>Financial institution</label><input type="text" placeholder="Bank name" /></div>
+            <div class="field"><label>Transit number</label><input type="text" placeholder="5-digit" maxlength="5" /></div>
+          </div>
+          <div class="field-group cols2">
+            <div class="field"><label>Institution number</label><input type="text" placeholder="3-digit" maxlength="3" /></div>
+            <div class="field"><label>Account number</label><input type="text" placeholder="Account #" /></div>
+          </div>
+          <p style="font-size:12px;color:var(--grey4);margin-top:10px;line-height:1.5;">One-time pre-authorized debit. Processing takes 2–5 business days. A void cheque may be requested for verification.</p>
+        </div>
+
+        <div id="panel-etransfer" class="pay-panel" style="display:none;">
+          <div style="display:flex;gap:8px;margin-bottom:18px;">
+            <div id="et-tab-qr" onclick="setEtTab('qr')" style="flex:1;padding:10px;background:var(--blue-light);border:1.5px solid var(--blue);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all .18s;">
+              <div style="font-size:18px;margin-bottom:4px;">&#128241;</div>
+              <div style="font-size:12px;font-weight:600;color:var(--blue);">Scan QR code</div>
+            </div>
+  
+            </div>
+          </div>
+          <div id="et-panel-qr">
+            <div style="background:var(--grey1);border:1px solid var(--grey2);border-radius:var(--radius-lg);padding:20px;text-align:center;">
+              <p style="font-size:12px;font-weight:600;color:var(--grey5);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;">Point your phone camera at the QR code</p>
+              <div id="qr-container" style="display:inline-block;background:white;padding:14px;border-radius:var(--radius-md);border:1px solid var(--grey2);margin-bottom:14px;"></div>
+
+              <div id="qr-amount-label" style="display:inline-block;background:var(--blue-light);color:var(--blue);font-size:13px;font-weight:600;padding:5px 14px;border-radius:980px;margin-bottom:16px;">Amount: $100</div>
+
+            </div>
+            <div style="background:#fff8ec;border:1px solid #ffd89a;border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:#7a4500;margin-top:10px;line-height:1.5;">Anonymous e-transfers over $25 cannot be accepted. Donor identification is required by law.</div>
+          </div>
+          </div>
+            <div style="background:#fff8ec;border:1px solid #ffd89a;border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:#7a4500;margin-top:10px;line-height:1.5;">In the message field include your <strong>full legal name</strong> and <strong>email address</strong> exactly as entered on this form.</div>
+          </div>
+        </div>
+
+        <label class="receipt-row">
+          <input type="checkbox" id="want-receipt" checked style="width:18px;height:18px;flex-shrink:0;border:1.5px solid var(--grey3);border-radius:5px;appearance:none;-webkit-appearance:none;background:var(--grey1);cursor:pointer;transition:all .15s;position:relative;" />
+          <div>
+            <div class="receipt-label">Send me an official contribution receipt</div>
+            <div class="receipt-sub">Emailed immediately upon processing</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goTo(2)">← Back</button>
+        <button class="btn-primary" onclick="handleSubmit()">Authorize donation</button>
+      </div>
+    </div>
+
+    <!-- ===================== SUCCESS ===================== -->
+    <div class="step-panel" id="panel-step-4">
+      <div class="section-card">
+        <div class="success-wrap">
+          <div class="success-icon">✓</div>
+          <div class="success-title">Thank you, <span id="s-name">there</span>.</div>
+          <p class="success-sub">Your contribution to the John Doe 2026 campaign has been received and officially recorded.</p>
+          <div class="success-id" id="s-txid">TX-2026-000000</div>
+          <div class="success-rows">
+            <div class="success-row"><span class="success-row-label">Amount</span><span class="success-row-value" id="s-amount">$100</span></div>
+            <div class="success-row"><span class="success-row-label">Contributor</span><span class="success-row-value" id="s-contrib">—</span></div>
+            <div class="success-row"><span class="success-row-label">Method</span><span class="success-row-value" id="s-method">Credit card</span></div>
+            <div class="success-row"><span class="success-row-label">Receipt</span><span class="success-row-value" id="s-receipt">Sent by email</span></div>
+            <div class="success-row"><span class="success-row-label">Disclosed to</span><span class="success-row-value">Municipal Clerk</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-col -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="summary-card">
+      <div class="summary-title">Donation summary</div>
+      <div class="progress-steps">
+        <div class="progress-pip active" id="pip-1"></div>
+        <div class="progress-pip" id="pip-2"></div>
+        <div class="progress-pip" id="pip-3"></div>
+      </div>
+      <div class="summary-amount" id="sum-amount">$100</div>
+      <div class="summary-amount-sub">One-time contribution</div>
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span class="summary-row-label">Contributor</span>
+          <span class="summary-row-value" id="sum-name">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-row-label">Candidate</span>
+          <span class="summary-row-value">John Doe</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-row-label">Office</span>
+          <span class="summary-row-value">Mayor, Your City</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-row-label">Remaining limit</span>
+          <span class="summary-row-value green" id="sum-remaining">$1,100 left</span>
+        </div>
+
+
+      </div>
+      <div class="secure-note" style="margin-top:18px;">
+        <span class="secure-dot"></span>
+        Encrypted · Municipal Elections Act compliant · Publicly disclosed
+      </div>
+    </div>
+
+    <div class="filing-card">
+      <div class="filing-toggle" onclick="toggleFiling(this)" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+        <div class="filing-title">How your data is used</div>
+        <span class="filing-chevron" style="font-size:11px;color:var(--grey4);transition:transform 0.2s;">▼</span>
+      </div>
+      <div class="filing-rows" id="filing-rows" style="display:none;margin-top:14px;">
+        <div class="filing-item">
+          <div class="filing-icon">📋</div>
+          <div class="filing-text"><strong>Form 4 Financial Statement</strong>Filed with Municipal Clerk by last Friday in March following the election, 2:00 p.m.</div>
+        </div>
+        <div class="filing-item">
+          <div class="filing-icon">🔍</div>
+          <div class="filing-text"><strong>Public record</strong>Name, address, and amount are publicly disclosed on the municipality's website.</div>
+        </div>
+        <div class="filing-item">
+          <div class="filing-icon">✅</div>
+          <div class="filing-text"><strong>Audit threshold</strong>An independent audit is required if contributions or expenses exceed $10,000.</div>
+        </div>
+        <div class="filing-item">
+          <div class="filing-icon">🏛️</div>
+          <div class="filing-text"><strong>Compliance Audit Committee</strong>Any elector may request a compliance audit of the candidate's finances.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  <div class="footer-inner">
+    <p><strong>Legal disclosure:</strong> This portal operates in compliance with the <em>Municipal Elections Act, 1996</em> (Ontario) as amended. Contributions are limited to $1,200 per individual contributor per candidate. Only individuals normally resident in Ontario are eligible to contribute to a municipal candidate. Corporate and trade union contributions to municipal candidates are prohibited. All contributor information is collected under the authority of the Municipal Elections Act and will be publicly disclosed in the candidate's Form 4 Financial Statement filed with the Municipal Clerk. The filing deadline is the last Friday in March following the election year, at 2:00 p.m. Making a false declaration is an offence under the Municipal Elections Act.</p>
+    <p>For eligibility questions, contact the Municipal Clerk of Your City or visit <a href="https://ontario.ca/elections" style="color:var(--grey4);">ontario.ca/elections</a>. </p>
+  </div>
+</footer>
+
+<script>
+  let currentAmt = 100;
+  let currentStep = 1;
+  let currentPayMethod = 'card';
+  let etCurrentTab = 'qr';
+
+  // ── Amount ────────────────────────────────────────────────────────────────
+  function selAmt(el, val) {
+    document.querySelectorAll('.amt').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('custom-amt').value = '';
+    currentAmt = val;
+    updateAll(val);
+  }
+
+  function updAmt(val) {
+    document.querySelectorAll('.amt').forEach(b => b.classList.remove('active'));
+    currentAmt = parseFloat(val) || 0;
+    updateAll(currentAmt);
+  }
+
+  function updateAll(v) {
+    const pct = Math.min((v / 1200) * 100, 100);
+    document.getElementById('limit-fill').style.width = pct + '%';
+    document.getElementById('limit-fill').style.background = v > 1200 ? '#ff3b30' : '#0071e3';
+    document.getElementById('limit-val').textContent = '$' + Math.round(v) + ' of $1,200';
+    document.getElementById('sum-amount').textContent = '$' + Math.round(v);
+    document.getElementById('alert-over').style.display = v > 1200 ? 'block' : 'none';
+    const rem = Math.max(0, 1200 - v);
+    document.getElementById('sum-remaining').textContent = '$' + Math.round(rem) + ' left';
+    document.getElementById('sum-remaining').style.color = rem < 200 ? '#ff9500' : '#1a8f2d';
+    if (document.getElementById('qr-amount-label')) {
+      document.getElementById('qr-amount-label').textContent = 'Amount: $' + Math.round(v);
+    }
+  }
+
+  function syncSidebar() {
+    const first = document.getElementById('f-first').value;
+    const last  = document.getElementById('f-last').value;
+    document.getElementById('sum-name').textContent = (first + ' ' + last).trim() || '—';
+  }
+
+  // ── Navigation ────────────────────────────────────────────────────────────
+  function goTo(step) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('panel-step-' + step);
+    if (target) target.classList.add('active');
+
+    for (let i = 1; i <= 3; i++) {
+      const s  = document.getElementById('stepper-' + i);
+      const sc = document.getElementById('sc-' + i);
+      if (!s) continue;
+      s.classList.remove('active', 'done');
+      if      (i < step)  { s.classList.add('done');   sc.textContent = '✓'; }
+      else if (i === step) { s.classList.add('active'); sc.textContent = i;   }
+      else                 {                             sc.textContent = i;   }
+    }
+    for (let i = 1; i <= 2; i++) {
+      const line = document.getElementById('line-' + i);
+      if (line) line.classList.toggle('done', i < step);
+    }
+    for (let i = 1; i <= 3; i++) {
+      const pip = document.getElementById('pip-' + i);
+      if (!pip) continue;
+      pip.className = 'progress-pip';
+      if      (i < step)  pip.classList.add('done');
+      else if (i === step) pip.classList.add('active');
+    }
+
+    if (step === 3) {
+      setTimeout(function() {
+        setTab(document.querySelector('.pay-tab.active') || document.querySelector('.pay-tab'), currentPayMethod);
+      }, 50);
+    }
+
+    currentStep = step;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Declarations ─────────────────────────────────────────────────────────
+  function selectAll() {
+    const checks = document.querySelectorAll('.decl');
+    const allChecked = Array.from(checks).every(c => c.checked);
+    checks.forEach(c => c.checked = !allChecked);
+    document.getElementById('select-all-btn').textContent = allChecked ? 'Select all' : 'Deselect all';
+    if (!allChecked) document.getElementById('alert-decl').style.display = 'none';
+  }
+
+  function onDeclChange() {
+    const checks = document.querySelectorAll('.decl');
+    const allChecked = Array.from(checks).every(c => c.checked);
+    document.getElementById('select-all-btn').textContent = allChecked ? 'Deselect all' : 'Select all';
+    if (allChecked) document.getElementById('alert-decl').style.display = 'none';
+  }
+
+  function validateDecl() {
+    const checks = document.querySelectorAll('.decl');
+    const allChecked = Array.from(checks).every(c => c.checked);
+    if (!allChecked) {
+      document.getElementById('alert-decl').style.display = 'block';
+      document.getElementById('alert-decl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    document.getElementById('alert-decl').style.display = 'none';
+    goTo(3);
+  }
+
+  // ── Payment tabs ─────────────────────────────────────────────────────────
+  function setTab(el, panel) {
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    ['panel-card','panel-cheque','panel-etransfer'].forEach(id => {
+      const p = document.getElementById(id);
+      if (p) { p.classList.remove('active'); p.style.display = 'none'; }
+    });
+    if (el) el.classList.add('active');
+    const target = document.getElementById('panel-' + panel);
+    if (target) { target.classList.add('active'); target.style.display = 'block'; }
+    currentPayMethod = panel;
+    if (panel === 'etransfer') {
+      setTimeout(function() { setEtTab(etCurrentTab); }, 50);
+    }
+  }
+
+  function fmtCard(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,16);
+    input.value = v.replace(/(.{4})/g,'$1 ').trim();
+  }
+
+  function fmtExp(input) {
+    let v = input.value.replace(/\D/g,'');
+    if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2,4);
+    input.value = v;
+  }
+
+  // ── Submit ────────────────────────────────────────────────────────────────
+  function handleSubmit() {
+    const txId  = 'TX-2026-' + Math.floor(100000 + Math.random() * 900000);
+    const first = document.getElementById('f-first').value || '';
+    const last  = document.getElementById('f-last').value  || '';
+    const methods = { card: 'Credit card', cheque: 'Digital cheque', etransfer: 'Interac e-Transfer' };
+
+    document.getElementById('s-name').textContent    = first || 'there';
+    document.getElementById('s-txid').textContent    = txId;
+    document.getElementById('s-amount').textContent  = '$' + Math.round(currentAmt);
+    document.getElementById('s-contrib').textContent = (first + ' ' + last).trim() || '—';
+    document.getElementById('s-method').textContent  = methods[currentPayMethod];
+    document.getElementById('s-receipt').textContent = document.getElementById('want-receipt').checked ? 'Sent by email' : 'Not requested';
+
+    for (let i = 1; i <= 3; i++) {
+      const s = document.getElementById('stepper-' + i);
+      const sc = document.getElementById('sc-' + i);
+      if (s) { s.classList.remove('active'); s.classList.add('done'); sc.textContent = '✓'; }
+    }
+    for (let i = 1; i <= 2; i++) {
+      const line = document.getElementById('line-' + i);
+      if (line) line.classList.add('done');
+    }
+    for (let i = 1; i <= 3; i++) {
+      const p = document.getElementById('pip-' + i);
+      if (p) p.className = 'progress-pip done';
+    }
+
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-step-4').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Sidebar filing toggle ─────────────────────────────────────────────────
+  function toggleFiling(el) {
+    const rows    = document.getElementById('filing-rows');
+    const chevron = el.querySelector('.filing-chevron');
+    const open    = rows.style.display === 'block';
+    rows.style.display    = open ? 'none' : 'block';
+    chevron.style.transform = open ? '' : 'rotate(180deg)';
+  }
+
+  // ── e-Transfer sub-tabs ───────────────────────────────────────────────────
+  function setEtTab(tab) {
+    etCurrentTab = 'qr';
+    var qrPanel = document.getElementById('et-panel-qr');
+    if (qrPanel) qrPanel.style.display = 'block';
+    renderQR();
+  }
+
+  function renderQR() {
+    const container = document.getElementById('qr-container');
+    if (!container) return;
+    container.innerHTML = '';
+    const amt   = Math.round(currentAmt) || 100;
+    const first = document.getElementById('f-first').value || 'First name';
+    const last  = document.getElementById('f-last').value  || 'Last name';
+    const email = document.getElementById('f-email').value || 'your@email.com';
+    const msg   = first + ' ' + last + ' · ' + email + ' · $' + amt;
+    const dest  = 'donate@johndoe2026.ca';
+    const qrText = 'interac:' + dest + '?amount=' + amt + '&message=' + encodeURIComponent(msg);
+
+    if (document.getElementById('qr-amount-label'))
+      document.getElementById('qr-amount-label').textContent = 'Amount: $' + amt;
+    if (document.getElementById('qr-message'))
+      document.getElementById('qr-message').textContent = msg;
+
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(container, { text: qrText, width: 180, height: 180, colorDark: '#1d1d1f', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    } else {
+      container.innerHTML = '<div style="width:180px;height:180px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--grey4);text-align:center;padding:10px;">QR library loading...</div>';
+      setTimeout(renderQR, 600);
+    }
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  syncSidebar();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>

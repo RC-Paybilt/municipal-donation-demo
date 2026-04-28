@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>John Doe for Mayor — Donate</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #1d1d1f; --grey1: #f5f5f7; --grey2: #e8e8ed;
+  --grey3: #d2d2d7; --grey4: #86868b; --grey5: #6e6e73;
+  --blue: #0071e3; --blue-hover: #0077ed; --blue-light: #e8f0fb;
+  --red: #ff3b30; --green: #28cd41; --amber: #ff9500; --white: #ffffff;
+  --navy: #1b3a6b;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 18px; --radius-xl: 22px;
+  --font: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font); background: var(--grey1);
+  color: var(--black); -webkit-font-smoothing: antialiased;
+  min-height: 100vh; padding-bottom: calc(88px + var(--safe-bottom));
+}
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  height: 52px; display: flex; align-items: center; padding: 0 20px;
+}
+.nav-logo { font-size: 17px; font-weight: 700; color: var(--black); letter-spacing: -0.4px; flex: 1; }
+.nav-badge { font-size: 11px; font-weight: 600; color: var(--blue); background: var(--blue-light); padding: 4px 10px; border-radius: 980px; }
+.hero { background: var(--navy); padding: 28px 20px 24px; text-align: center; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.55); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+.hero h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.1; color: white; margin-bottom: 8px; }
+.hero-sub { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.5; margin-bottom: 16px; }
+.hero-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.hero-badge { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 980px; }
+.hero-badge.blue { background: rgba(255,255,255,0.12); color: white; border-color: transparent; }
+.stepper-wrap { background: var(--white); border-bottom: 1px solid var(--grey2); padding: 0 20px; }
+.stepper { display: flex; align-items: center; padding: 14px 0; }
+.step { display: flex; align-items: center; gap: 7px; flex: 1; }
+.step:last-child { flex: 0; }
+.step-circle { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--grey3); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--grey4); transition: all 0.3s; flex-shrink: 0; }
+.step.active .step-circle { border-color: var(--blue); background: var(--blue); color: white; }
+.step.done .step-circle { border-color: var(--green); background: var(--green); color: white; }
+.step-label { font-size: 11px; font-weight: 600; color: var(--grey4); white-space: nowrap; }
+.step.active .step-label { color: var(--black); }
+.step.done .step-label { color: var(--grey5); }
+.step-line { flex: 1; height: 2px; background: var(--grey2); margin: 0 6px; border-radius: 1px; transition: background 0.3s; }
+.step-line.done { background: var(--green); }
+.main { padding: 16px 16px 24px; }
+.step-panel { display: none; }
+.step-panel.active { display: block; animation: fadeUp 0.3s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.section-card { background: var(--white); border-radius: var(--radius-xl); padding: 20px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--grey4); margin-bottom: 16px; display: flex; align-items: center; gap: 7px; }
+.req-dot { display: inline-block; width: 5px; height: 5px; background: var(--red); border-radius: 50%; flex-shrink: 0; }
+.amount-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.amt { background: var(--grey1); border: 1.5px solid transparent; border-radius: var(--radius-md); padding: 14px 6px; text-align: center; font-size: 18px; font-weight: 700; cursor: pointer; color: var(--black); transition: all 0.15s; -webkit-tap-highlight-color: transparent; user-select: none; letter-spacing: -0.5px; }
+.amt.active { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+.amt-sub { font-size: 10px; font-weight: 400; color: var(--grey4); display: block; margin-top: 3px; }
+.amt.active .amt-sub { color: var(--blue); opacity: 0.7; }
+.custom-wrap { position: relative; }
+.custom-wrap .dollar { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 600; color: var(--grey4); pointer-events: none; }
+.custom-wrap input { width: 100%; padding: 15px 16px 15px 32px; font-size: 18px; font-weight: 500; font-family: var(--font); border: 1.5px solid var(--grey3); border-radius: var(--radius-md); outline: none; background: var(--grey1); color: var(--black); -webkit-appearance: none; appearance: none; }
+.custom-wrap input:focus { border-color: var(--blue); background: white; }
+.custom-wrap input::placeholder { color: var(--grey3); }
+.limit-row { display: flex; justify-content: space-between; margin-top: 12px; margin-bottom: 6px; }
+.limit-label-txt { font-size: 12px; color: var(--grey4); }
+.limit-val { font-size: 12px; font-weight: 600; color: var(--black); }
+.limit-track { height: 5px; background: var(--grey2); border-radius: 3px; overflow: hidden; }
+.limit-fill { height: 100%; background: var(--blue); border-radius: 3px; transition: width 0.35s, background 0.2s; }
+.alert { border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; line-height: 1.5; margin-top: 10px; display: none; }
+.alert-red { background: #fff2f1; color: #c00; border: 1px solid #ffc9c7; }
+.alert-amber { background: #fff8ec; color: #a05000; border: 1px solid #ffd89a; display: block; }
+.field-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.field-group.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--grey5); }
+.field label .req { color: var(--red); margin-left: 2px; }
+.field input, .field select { padding: 14px; font-size: 16px; font-family: var(--font); border: 1.5px solid var(--grey3); border-radius: var(--radius-sm); outline: none; background: var(--grey1); color: var(--black); -webkit-appearance: none; appearance: none; width: 100%; transition: border-color 0.2s; }
+.field input:focus, .field select:focus { border-color: var(--blue); background: white; }
+.field input::placeholder { color: var(--grey3); }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2386868b' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.self-fund-note { background: var(--grey1); border-radius: var(--radius-md); padding: 12px 16px; font-size: 13px; color: var(--grey5); line-height: 1.6; margin-bottom: 16px; border: 1px solid var(--grey2); }
+.self-fund-note a { color: var(--blue); text-decoration: none; }
+.ineligible-banner { background: #fff8ec; border: 1px solid #ffd89a; border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; color: #7a4500; line-height: 1.6; margin-top: 14px; }
+.select-all-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--grey2); }
+.select-all-label { font-size: 14px; font-weight: 600; color: var(--black); }
+.select-all-btn { font-size: 13px; font-weight: 600; color: var(--blue); background: var(--blue-light); border: none; padding: 8px 18px; border-radius: 980px; cursor: pointer; font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+.check-list { display: flex; flex-direction: column; }
+.check-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--grey2); cursor: pointer; }
+.check-item:last-child { border-bottom: none; }
+.check-item input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; border: 1.5px solid var(--grey3); border-radius: 6px; appearance: none; -webkit-appearance: none; background: var(--grey1); cursor: pointer; margin-top: 1px; transition: all 0.15s; position: relative; }
+.check-item input[type="checkbox"]:checked { background: var(--blue); border-color: var(--blue); }
+.check-item input[type="checkbox"]:checked::after { content: ''; position: absolute; top: 4px; left: 7px; width: 5px; height: 10px; border: 2.5px solid white; border-top: none; border-left: none; transform: rotate(45deg); }
+.check-main { font-size: 14px; color: var(--black); line-height: 1.5; }
+.check-sub-text { font-size: 12px; color: var(--grey4); margin-top: 3px; line-height: 1.4; }
+.pay-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 18px; }
+.pay-tab { background: var(--grey1); border: 1.5px solid transparent; border-radius: var(--radius-md); padding: 12px 6px; text-align: center; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+.pay-tab.active { background: var(--blue-light); border-color: var(--blue); }
+.pay-tab-icon { font-size: 22px; display: block; margin-bottom: 5px; }
+.pay-tab-label { font-size: 11px; font-weight: 600; color: var(--grey5); }
+.pay-tab.active .pay-tab-label { color: var(--blue); }
+.pay-panel { display: none; }
+.pay-panel.active { display: block; }
+.et-subtabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.et-subtab { flex: 1; padding: 10px 8px; border-radius: var(--radius-md); text-align: center; cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent; -webkit-tap-highlight-color: transparent; }
+.et-subtab.active { background: var(--blue-light); border-color: var(--blue); }
+.et-subtab:not(.active) { background: var(--grey1); }
+.et-subtab-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+.et-subtab-label { font-size: 11px; font-weight: 600; }
+.et-subtab.active .et-subtab-label { color: var(--blue); }
+.et-subtab:not(.active) .et-subtab-label { color: var(--grey5); }
+.qr-wrap { background: var(--grey1); border: 1px solid var(--grey2); border-radius: var(--radius-lg); padding: 20px; text-align: center; }
+.qr-label { font-size: 12px; font-weight: 600; color: var(--grey5); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+#qr-container { display: inline-block; background: white; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+.qr-amount-pill { display: inline-block; background: var(--blue-light); color: var(--blue); font-size: 13px; font-weight: 700; padding: 5px 14px; border-radius: 980px; margin-bottom: 14px; }
+.qr-msg-box { background: white; border: 1px solid var(--grey2); border-radius: var(--radius-sm); padding: 12px; text-align: left; }
+.qr-msg-label { font-size: 11px; font-weight: 700; color: var(--grey5); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+#qr-message { font-family: "SF Mono","Fira Code",monospace; font-size: 12px; color: var(--black); line-height: 1.6; word-break: break-all; }
+.bank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.bank-btn { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--grey1); border: 1.5px solid var(--grey2); border-radius: var(--radius-md); cursor: pointer; font-family: var(--font); transition: all 0.15s; text-align: left; -webkit-tap-highlight-color: transparent; width: 100%; }
+.bank-logo { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: white; flex-shrink: 0; letter-spacing: -0.5px; }
+.bank-name { font-size: 12px; font-weight: 500; color: var(--black); line-height: 1.3; }
+.copy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--grey1); border: 1px solid var(--grey2); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 10px; }
+.copy-email { font-family: "SF Mono","Fira Code",monospace; font-size: 13px; color: var(--blue); font-weight: 600; flex: 1; word-break: break-all; }
+.copy-btn { font-size: 12px; font-weight: 600; background: var(--blue-light); color: var(--blue); border: none; padding: 7px 14px; border-radius: 980px; cursor: pointer; font-family: var(--font); white-space: nowrap; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+.receipt-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--grey2); margin-top: 10px; cursor: pointer; }
+.receipt-row input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; border: 1.5px solid var(--grey3); border-radius: 6px; appearance: none; -webkit-appearance: none; background: var(--grey1); cursor: pointer; position: relative; transition: all 0.15s; }
+.receipt-row input[type="checkbox"]:checked { background: var(--blue); border-color: var(--blue); }
+.receipt-row input[type="checkbox"]:checked::after { content: ''; position: absolute; top: 4px; left: 7px; width: 5px; height: 10px; border: 2.5px solid white; border-top: none; border-left: none; transform: rotate(45deg); }
+.receipt-label { font-size: 14px; color: var(--black); flex: 1; }
+.receipt-sub { font-size: 12px; color: var(--grey4); }
+.success-wrap { text-align: center; padding: 32px 16px; }
+.success-icon { width: 72px; height: 72px; border-radius: 50%; background: #eafaf0; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.success-title { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; margin-bottom: 10px; }
+.success-sub { font-size: 15px; color: var(--grey5); line-height: 1.6; margin-bottom: 22px; }
+.success-id { font-family: "SF Mono","Fira Code",monospace; font-size: 13px; color: var(--grey4); background: var(--grey1); border-radius: var(--radius-sm); padding: 8px 16px; display: inline-block; margin-bottom: 24px; }
+.success-rows { background: var(--grey1); border-radius: var(--radius-lg); padding: 4px 0; text-align: left; }
+.success-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid var(--grey2); }
+.success-row:last-child { border-bottom: none; }
+.success-row-label { color: var(--grey5); }
+.success-row-value { font-weight: 600; color: var(--black); text-align: right; }
+.back-btn { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: var(--blue); background: none; border: none; cursor: pointer; font-family: var(--font); padding: 4px 0; margin-bottom: 14px; -webkit-tap-highlight-color: transparent; }
+.filing-card { background: var(--white); border-radius: var(--radius-xl); margin-top: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow: hidden; }
+.filing-toggle { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.filing-title { font-size: 14px; font-weight: 600; color: var(--black); }
+.filing-chevron { font-size: 12px; color: var(--grey4); transition: transform 0.2s; }
+.filing-rows { display: none; padding: 0 20px 16px; }
+.filing-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--grey2); }
+.filing-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+.filing-text { font-size: 13px; color: var(--grey5); line-height: 1.5; }
+.filing-text strong { color: var(--black); font-weight: 600; display: block; margin-bottom: 1px; }
+.bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 300; background: rgba(255,255,255,0.95); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--grey2); padding: 12px 16px calc(12px + var(--safe-bottom)); }
+.bottom-bar-inner { display: flex; align-items: center; gap: 12px; max-width: 480px; margin: 0 auto; }
+.bottom-summary { flex: 1; }
+.bottom-amount { font-size: 22px; font-weight: 700; color: var(--black); letter-spacing: -0.5px; line-height: 1; }
+.bottom-label { font-size: 11px; color: var(--grey4); margin-top: 2px; }
+.btn-primary { background: var(--blue); color: white; border: none; border-radius: 980px; padding: 15px 28px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: var(--font); letter-spacing: -0.3px; transition: background 0.2s, transform 0.1s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.btn-primary:active { transform: scale(0.97); background: var(--blue-hover); }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">John Doe 2026</span>
+  <span class="nav-badge">Donate</span>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">2026 Municipal Election</p>
+  <h1>Support John Doe.</h1>
+  <p class="hero-sub">Join thousands of your city residents making their voices heard.</p>
+  <div class="hero-badges">
+    <span class="hero-badge blue">Municipal Elections Act Compliant</span>
+    <span class="hero-badge">$1,200 limit</span>
+    <span class="hero-badge">Individuals only</span>
+  </div>
+</div>
+
+<div class="stepper-wrap">
+  <div class="stepper">
+    <div class="step active" id="stepper-1"><div class="step-circle" id="sc-1">1</div><span class="step-label">Amount &amp; info</span></div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step" id="stepper-2"><div class="step-circle" id="sc-2">2</div><span class="step-label">Declarations</span></div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" id="stepper-3"><div class="step-circle" id="sc-3">3</div><span class="step-label">Payment</span></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PAGE 1 -->
+  <div class="step-panel active" id="panel-step-1">
+    <div class="section-card">
+      <div class="section-label">Donation amount <span class="req-dot"></span></div>
+      <div class="amount-grid">
+        <div class="amt" onclick="selAmt(this,25)">$25<span class="amt-sub">Supporter</span></div>
+        <div class="amt" onclick="selAmt(this,50)">$50<span class="amt-sub">Friend</span></div>
+        <div class="amt active" onclick="selAmt(this,100)">$100<span class="amt-sub">Advocate</span></div>
+        <div class="amt" onclick="selAmt(this,250)">$250<span class="amt-sub">Champion</span></div>
+        <div class="amt" onclick="selAmt(this,500)">$500<span class="amt-sub">Leader</span></div>
+        <div class="amt" onclick="selAmt(this,1200)">$1,200<span class="amt-sub">Visionary</span></div>
+      </div>
+      <div class="custom-wrap">
+        <span class="dollar">$</span>
+        <input type="number" id="custom-amt" placeholder="Custom amount" min="1" max="1200" inputmode="decimal" oninput="updAmt(this.value)" />
+      </div>
+      <div class="limit-row">
+        <span class="limit-label-txt">Toward $1,200 legal limit</span>
+        <span class="limit-val" id="limit-val">$100 of $1,200</span>
+      </div>
+      <div class="limit-track"><div class="limit-fill" id="limit-fill" style="width:8.33%"></div></div>
+      <div class="alert alert-red" id="alert-over">Exceeds the $1,200 per-candidate limit under the Municipal Elections Act, 1996.</div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Your information <span class="req-dot"></span></div>
+      <div class="self-fund-note"><strong>Candidate or spouse?</strong> Self-funding limits are formula-based under section 88.9 of the Municipal Elections Act. <a href="#">Contact our financial agent</a> before contributing.</div>
+      <div class="field-group cols2">
+        <div class="field"><label>First name <span class="req">*</span></label><input type="text" id="f-first" placeholder="First" autocomplete="given-name" oninput="syncName()" /></div>
+        <div class="field"><label>Last name <span class="req">*</span></label><input type="text" id="f-last" placeholder="Last" autocomplete="family-name" oninput="syncName()" /></div>
+      </div>
+      <div class="field-group">
+        <div class="field"><label>Residential address <span class="req">*</span></label><input type="text" id="f-addr" placeholder="Street address" autocomplete="street-address" /></div>
+        <div class="field"><label>City <span class="req">*</span></label><input type="text" id="f-city" placeholder="City" autocomplete="address-level2" /></div>
+      </div>
+      <div class="field-group cols2">
+        <div class="field"><label>Province <span class="req">*</span></label><select id="f-prov" autocomplete="address-level1"><option>Ontario</option><option>Alberta</option><option>BC</option><option>Other</option></select></div>
+        <div class="field"><label>Postal code <span class="req">*</span></label><input type="text" id="f-post" placeholder="A1A 1A1" maxlength="7" autocomplete="postal-code" /></div>
+      </div>
+      <div class="field-group">
+        <div class="field"><label>Email <span class="req">*</span></label><input type="email" id="f-email" placeholder="your@email.com" autocomplete="email" inputmode="email" /></div>
+        <div class="field"><label>Phone <span class="req">*</span></label><input type="tel" id="f-phone" placeholder="(416) 555-0100" autocomplete="tel" inputmode="tel" /></div>
+      </div>
+      <div class="ineligible-banner"><strong>Eligibility:</strong> Only individuals normally resident in Ontario may contribute. Corporate and trade union contributions are prohibited under the Municipal Elections Act as amended.</div>
+    </div>
+
+    <div class="filing-card">
+      <div class="filing-toggle" onclick="toggleFiling(this)">
+        <span class="filing-title">How your data is used</span>
+        <span class="filing-chevron">&#9660;</span>
+      </div>
+      <div class="filing-rows" id="filing-rows">
+        <div class="filing-item"><div class="filing-icon">&#128203;</div><div class="filing-text"><strong>Form 4 Financial Statement</strong>Filed with Municipal Clerk by last Friday in March following the election, 2:00 p.m.</div></div>
+        <div class="filing-item"><div class="filing-icon">&#128269;</div><div class="filing-text"><strong>Public record</strong>Name, address, and amount are publicly disclosed.</div></div>
+        <div class="filing-item"><div class="filing-icon">&#9989;</div><div class="filing-text"><strong>Audit threshold</strong>Independent audit required if contributions or expenses exceed $10,000.</div></div>
+        <div class="filing-item"><div class="filing-icon">&#127963;</div><div class="filing-text"><strong>Compliance Audit Committee</strong>Any elector may request a compliance audit.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="step-panel" id="panel-step-2">
+    <button class="back-btn" onclick="goTo(1)">&#8249; Back</button>
+    <div class="section-card">
+      <div class="section-label">Eligibility declarations <span class="req-dot"></span></div>
+      <p style="font-size:14px;color:var(--grey5);margin-bottom:16px;line-height:1.6;">Please confirm all items below. Required by the Municipal Elections Act, 1996.</p>
+      <div class="select-all-row">
+        
+        <button class="select-all-btn" id="select-all-btn" onclick="selectAll()">Select all</button>
+      </div>
+      <div class="check-list">
+        <label class="check-item"><input type="checkbox" class="decl" onchange="onDeclChange()" /><div><div class="check-main">I am an individual normally resident in Ontario</div></div></label>
+        <label class="check-item"><input type="checkbox" class="decl" onchange="onDeclChange()" /><div><div class="check-main">My total contributions to this candidate do not exceed $1,200 in this election</div><div class="check-sub-text">Includes money, goods, and services at fair market value</div></div></label>
+        <label class="check-item"><input type="checkbox" class="decl" onchange="onDeclChange()" /><div><div class="check-main">I am not a corporation or trade union, and not contributing on behalf of one</div><div class="check-sub-text">Corporate and union contributions to municipal candidates are prohibited</div></div></label>
+        <label class="check-item"><input type="checkbox" class="decl" onchange="onDeclChange()" /><div><div class="check-main">I am contributing from my own personal funds</div></div></label>
+        <label class="check-item"><input type="checkbox" class="decl" onchange="onDeclChange()" /><div><div class="check-main">I understand this contribution will be publicly disclosed in the Form 4 Financial Statement filed with the Municipal Clerk</div><div class="check-sub-text">Filing deadline: last Friday in March following the election year, 2:00 p.m.</div></div></label>
+        <label class="check-item"><input type="checkbox" class="decl" onchange="onDeclChange()" /><div><div class="check-main">I consent to my personal information being collected for Municipal Elections Act campaign finance reporting</div></div></label>
+      </div>
+      <div class="alert alert-red" id="alert-decl" style="margin-top:14px;">Please confirm all declarations to continue.</div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="step-panel" id="panel-step-3">
+    <button class="back-btn" onclick="goTo(2)">&#8249; Back</button>
+    <div class="section-card">
+      <div class="section-label">Payment method</div>
+      <div class="pay-tabs">
+        <div class="pay-tab active" onclick="setTab(this,'card')"><span class="pay-tab-icon">&#128179;</span><span class="pay-tab-label">Credit card</span></div>
+        <div class="pay-tab" onclick="setTab(this,'cheque')"><span class="pay-tab-icon">&#128196;</span><span class="pay-tab-label">Digital cheque</span></div>
+        <div class="pay-tab" onclick="setTab(this,'etransfer')"><span class="pay-tab-icon">&#128242;</span><span class="pay-tab-label">e-Transfer</span></div>
+      </div>
+
+      <div id="panel-card" class="pay-panel active" style="display:block;">
+        <div class="field-group">
+          <div class="field"><label>Cardholder name</label><input type="text" id="cc-name" placeholder="Name on card" autocomplete="cc-name" /></div>
+          <div class="field"><label>Card number</label><input type="text" id="cc-num" placeholder="&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull;" maxlength="19" inputmode="numeric" autocomplete="cc-number" oninput="fmtCard(this)" /></div>
+        </div>
+        <div class="field-group cols2">
+          <div class="field"><label>Expiry</label><input type="text" id="cc-exp" placeholder="MM / YY" maxlength="7" inputmode="numeric" autocomplete="cc-exp" oninput="fmtExp(this)" /></div>
+          <div class="field"><label>CVV</label><input type="text" id="cc-cvv" placeholder="&bull;&bull;&bull;" maxlength="4" inputmode="numeric" autocomplete="cc-csc" /></div>
+        </div>
+        <p style="font-size:12px;color:var(--grey4);margin-top:10px;line-height:1.5;">Card data is tokenized and not stored. Receipt issued immediately.</p>
+      </div>
+
+      <div id="panel-cheque" class="pay-panel" style="display:none;">
+        <div class="field-group">
+          <div class="field"><label>Financial institution</label><input type="text" placeholder="Bank name" /></div>
+        </div>
+        <div class="field-group cols2">
+          <div class="field"><label>Transit #</label><input type="text" placeholder="5-digit" maxlength="5" inputmode="numeric" /></div>
+          <div class="field"><label>Institution #</label><input type="text" placeholder="3-digit" maxlength="3" inputmode="numeric" /></div>
+        </div>
+        <div class="field-group">
+          <div class="field"><label>Account number</label><input type="text" placeholder="Account #" inputmode="numeric" /></div>
+        </div>
+        <p style="font-size:12px;color:var(--grey4);margin-top:10px;line-height:1.5;">One-time pre-authorized debit. Processing takes 2-5 business days.</p>
+      </div>
+
+      <div id="panel-etransfer" class="pay-panel" style="display:none;">
+                  
+        </div>
+        <div id="et-panel-qr">
+          <div class="qr-wrap">
+            <div class="qr-label">Point your phone camera at the QR code</div>
+            <div id="qr-container"></div>
+            <div class="qr-amount-pill" id="qr-amount-label">Amount: $100</div>
+            
+            
+          </div>
+          <div class="alert alert-amber" style="margin-top:10px;display:block;">Anonymous e-transfers over $25 cannot be accepted. Donor identification is required by law.</div>
+        </div>
+        </div>
+      </div>
+
+      <label class="receipt-row">
+        <input type="checkbox" id="want-receipt" checked />
+        <div><div class="receipt-label">Send me an official contribution receipt</div><div class="receipt-sub">Emailed immediately upon processing</div></div>
+      </label>
+    </div>
+    <p style="font-size:12px;color:var(--grey4);line-height:1.6;margin:14px 4px 0;">By tapping Authorize, you confirm all information is accurate and authorize this contribution under the Municipal Elections Act, 1996.</p>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="step-panel" id="panel-step-4">
+    <div class="section-card">
+      <div class="success-wrap">
+        <div class="success-icon">&#10003;</div>
+        <div class="success-title">Thank you, <span id="s-name">there</span>.</div>
+        <p class="success-sub">Your contribution to the John Doe 2026 campaign has been received and officially recorded.</p>
+        <div class="success-id" id="s-txid">TX-2026-000000</div>
+        <div class="success-rows">
+          <div class="success-row"><span class="success-row-label">Amount</span><span class="success-row-value" id="s-amount">$100</span></div>
+          <div class="success-row"><span class="success-row-label">Contributor</span><span class="success-row-value" id="s-contrib">-</span></div>
+          <div class="success-row"><span class="success-row-label">Method</span><span class="success-row-value" id="s-method">Credit card</span></div>
+          <div class="success-row"><span class="success-row-label">Receipt</span><span class="success-row-value" id="s-receipt">Sent by email</span></div>
+          <div class="success-row"><span class="success-row-label">Disclosed to</span><span class="success-row-value">Municipal Clerk</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar" id="bottom-bar">
+  <div class="bottom-bar-inner">
+    <div class="bottom-summary">
+      <div class="bottom-amount" id="bottom-amount">$100</div>
+      <div class="bottom-label" id="bottom-label">Tap to continue</div>
+    </div>
+    <button class="btn-primary" id="main-cta" onclick="handleCta()">Continue</button>
+  </div>
+</div>
+
+<script>
+var currentAmt = 100;
+var currentStep = 1;
+var currentPayMethod = 'card';
+var etCurrentTab = 'qr';
+
+function selAmt(el, val) {
+  document.querySelectorAll('.amt').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('custom-amt').value = '';
+  currentAmt = val;
+  updateAll(val);
+}
+
+function updAmt(val) {
+  document.querySelectorAll('.amt').forEach(function(b) { b.classList.remove('active'); });
+  currentAmt = parseFloat(val) || 0;
+  updateAll(currentAmt);
+}
+
+function updateAll(v) {
+  var pct = Math.min((v / 1200) * 100, 100);
+  document.getElementById('limit-fill').style.width = pct + '%';
+  document.getElementById('limit-fill').style.background = v > 1200 ? '#ff3b30' : '#0071e3';
+  document.getElementById('limit-val').textContent = '$' + Math.round(v) + ' of $1,200';
+  document.getElementById('alert-over').style.display = v > 1200 ? 'block' : 'none';
+  document.getElementById('bottom-amount').textContent = v > 0 ? '$' + Math.round(v) : '-';
+  var ql = document.getElementById('qr-amount-label');
+  if (ql) ql.textContent = 'Amount: $' + Math.round(v);
+}
+
+function syncName() {
+  var first = document.getElementById('f-first').value;
+  var last  = document.getElementById('f-last').value;
+  var name  = (first + ' ' + last).trim();
+  document.getElementById('bottom-label').textContent = name || 'Tap to continue';
+}
+
+function goTo(step) {
+  document.querySelectorAll('.step-panel').forEach(function(p) { p.classList.remove('active'); });
+  var target = document.getElementById('panel-step-' + step);
+  if (target) target.classList.add('active');
+
+  for (var i = 1; i <= 3; i++) {
+    var s  = document.getElementById('stepper-' + i);
+    var sc = document.getElementById('sc-' + i);
+    if (!s) continue;
+    s.classList.remove('active', 'done');
+    if      (i < step)  { s.classList.add('done');   sc.textContent = '\u2713'; }
+    else if (i === step) { s.classList.add('active'); sc.textContent = i; }
+    else                 {                             sc.textContent = i; }
+  }
+  for (var j = 1; j <= 2; j++) {
+    var line = document.getElementById('line-' + j);
+    if (line) { if (j < step) line.classList.add('done'); else line.classList.remove('done'); }
+  }
+
+  var bar = document.getElementById('bottom-bar');
+  var cta = document.getElementById('main-cta');
+  if (step === 4) {
+    bar.style.display = 'none';
+  } else {
+    bar.style.display = '';
+    cta.textContent = step === 3 ? 'Authorize' : 'Continue';
+  }
+
+  if (step === 3) {
+    setTimeout(function() {
+      var activeTab = document.querySelector('.pay-tab.active');
+      setTab(activeTab, currentPayMethod);
+    }, 50);
+  }
+
+  currentStep = step;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleCta() {
+  if (currentStep === 1) goTo(2);
+  else if (currentStep === 2) validateDecl();
+  else if (currentStep === 3) handleSubmit();
+}
+
+function selectAll() {
+  var checks = document.querySelectorAll('.decl');
+  var all = Array.from(checks).every(function(c) { return c.checked; });
+  checks.forEach(function(c) { c.checked = !all; });
+  document.getElementById('select-all-btn').textContent = all ? 'Select all' : 'Deselect all';
+  if (!all) document.getElementById('alert-decl').style.display = 'none';
+}
+
+function onDeclChange() {
+  var checks = document.querySelectorAll('.decl');
+  var allChecked = Array.from(checks).every(function(c) { return c.checked; });
+  document.getElementById('select-all-btn').textContent = allChecked ? 'Deselect all' : 'Select all';
+  if (allChecked) document.getElementById('alert-decl').style.display = 'none';
+}
+
+function validateDecl() {
+  var all = Array.from(document.querySelectorAll('.decl')).every(function(c) { return c.checked; });
+  if (!all) {
+    document.getElementById('alert-decl').style.display = 'block';
+    document.getElementById('alert-decl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  document.getElementById('alert-decl').style.display = 'none';
+  goTo(3);
+}
+
+function setTab(el, panel) {
+  document.querySelectorAll('.pay-tab').forEach(function(t) { t.classList.remove('active'); });
+  ['panel-card','panel-cheque','panel-etransfer'].forEach(function(id) {
+    var p = document.getElementById(id);
+    if (p) { p.classList.remove('active'); p.style.display = 'none'; }
+  });
+  if (el) el.classList.add('active');
+  var t = document.getElementById('panel-' + panel);
+  if (t) { t.classList.add('active'); t.style.display = 'block'; }
+  currentPayMethod = panel;
+  if (panel === 'etransfer') setTimeout(function() { setEtTab(etCurrentTab); }, 50);
+}
+
+function fmtCard(input) {
+  var v = input.value.replace(/\D/g,'').substring(0,16);
+  input.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function fmtExp(input) {
+  var v = input.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2,4);
+  input.value = v;
+}
+
+function handleSubmit() {
+  var txId  = 'TX-2026-' + Math.floor(100000 + Math.random() * 900000);
+  var first = document.getElementById('f-first').value || '';
+  var last  = document.getElementById('f-last').value  || '';
+  var methods = { card: 'Credit card', cheque: 'Digital cheque', etransfer: 'Interac e-Transfer' };
+  document.getElementById('s-name').textContent    = first || 'there';
+  document.getElementById('s-txid').textContent    = txId;
+  document.getElementById('s-amount').textContent  = '$' + Math.round(currentAmt);
+  document.getElementById('s-contrib').textContent = (first + ' ' + last).trim() || '-';
+  document.getElementById('s-method').textContent  = methods[currentPayMethod];
+  document.getElementById('s-receipt').textContent = document.getElementById('want-receipt').checked ? 'Sent by email' : 'Not requested';
+  for (var i = 1; i <= 3; i++) {
+    var s = document.getElementById('stepper-' + i);
+    var sc = document.getElementById('sc-' + i);
+    if (s) { s.classList.remove('active'); s.classList.add('done'); sc.textContent = '\u2713'; }
+  }
+  goTo(4);
+}
+
+function setEtTab(tab) {
+    etCurrentTab = 'qr';
+    var qrPanel = document.getElementById('et-panel-qr');
+    if (qrPanel) qrPanel.style.display = 'block';
+    renderQR();
+  } else {
+    bankTab.classList.add('active');
+    if (qrPanel)  qrPanel.style.display  = 'none';
+    buildBankGrid();
+  }
+}
+
+function renderQR() {
+  var container = document.getElementById('qr-container');
+  if (!container) return;
+  container.innerHTML = '';
+  var amt   = Math.round(currentAmt) || 100;
+  var first = document.getElementById('f-first').value || 'First name';
+  var last  = document.getElementById('f-last').value  || 'Last name';
+  var email = document.getElementById('f-email').value || 'your@email.com';
+  var msg   = first + ' ' + last + ' - ' + email + ' - $' + amt;
+  var dest  = 'donate@johndoe2026.ca';
+  var qrText = 'interac:' + dest + '?amount=' + amt + '&message=' + encodeURIComponent(msg);
+  var qm = document.getElementById('qr-message');
+  if (qm) qm.textContent = msg;
+  var ql = document.getElementById('qr-amount-label');
+  if (ql) ql.textContent = 'Amount: $' + amt;
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(container, { text: qrText, width: 160, height: 160, colorDark: '#1d1d1f', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  } else {
+    container.innerHTML = '<div style="width:160px;height:160px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;text-align:center;padding:10px;">Loading QR...</div>';
+    setTimeout(renderQR, 600);
+  }
+}
+function buildBankGrid() {
+  var grid = document.getElementById('bank-grid');
+  if (!grid || grid.children.length > 0) return;
+  BANKS.forEach(function(b) {
+    var btn = document.createElement('button');
+    btn.className = 'bank-btn';
+    btn.innerHTML = '<span class="bank-logo" style="background:' + b.color + ';">' + b.logo + '</span><span class="bank-name">' + b.name + '</span>';
+    btn.onclick = function() {
+      if (b.url) window.open(b.url, '_blank');
+      else alert('Send to donate@johndoe2026.ca\nAmount: $' + Math.round(currentAmt));
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function copyEmail() {
+  navigator.clipboard.writeText('donate@johndoe2026.ca').then(function() {
+    var btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.style.background = '#eafaf0'; btn.style.color = '#1a8f2d';
+    setTimeout(function() { btn.textContent = 'Copy'; btn.style.background = ''; btn.style.color = ''; }, 2000);
+  });
+}
+
+function toggleFiling(el) {
+  var rows    = document.getElementById('filing-rows');
+  var chevron = el.querySelector('.filing-chevron');
+  var open    = rows.style.display === 'block';
+  rows.style.display      = open ? 'none' : 'block';
+  chevron.style.transform = open ? '' : 'rotate(180deg)';
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>
