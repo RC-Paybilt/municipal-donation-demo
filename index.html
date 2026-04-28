@@ -209,6 +209,57 @@
     nav .nav-links { display: none; }
     .stepper { overflow-x: auto; }
   }
+
+  /* ── JOURNEY ROADMAP ──────────────────────────────────────────── */
+  .journey-card {
+    background: var(--white); border: 1px solid var(--grey2);
+    border-radius: var(--radius-xl); padding: 22px 24px; margin-bottom: 12px;
+  }
+  .journey-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--grey4); margin-bottom: 20px;
+  }
+  .journey-step {
+    display: flex; gap: 14px; transition: opacity 0.3s;
+  }
+  .journey-left {
+    display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+  }
+  .journey-circle {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--grey3); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--grey4);
+    transition: all 0.35s; flex-shrink: 0;
+  }
+  .journey-step.active .journey-circle {
+    border-color: var(--blue); background: var(--blue); color: white;
+    box-shadow: 0 0 0 4px var(--blue-light);
+  }
+  .journey-step.done .journey-circle {
+    border-color: var(--green); background: var(--green); color: white;
+  }
+  .journey-line {
+    width: 2px; flex: 1; background: var(--grey2);
+    margin: 6px 0; min-height: 28px; border-radius: 1px; transition: background 0.35s;
+  }
+  .journey-step.done .journey-line { background: var(--green); }
+  .journey-content { padding-bottom: 20px; flex: 1; padding-top: 4px; }
+  .journey-step:last-child .journey-content { padding-bottom: 0; }
+  .journey-step-label {
+    font-size: 14px; font-weight: 600; color: var(--grey4);
+    transition: color 0.3s; margin-bottom: 4px;
+  }
+  .journey-step.active .journey-step-label { color: var(--black); }
+  .journey-step.done .journey-step-label { color: var(--grey5); }
+  .journey-step-desc {
+    font-size: 12px; color: var(--grey4); line-height: 1.5;
+  }
+  .journey-step.active .journey-step-desc { color: var(--grey5); }
+  .journey-check {
+    font-size: 12px; color: var(--green); font-weight: 600;
+    margin-top: 4px; min-height: 16px;
+  }
 </style>
 </head>
 <body>
@@ -474,13 +525,7 @@
           </div>
         </div>
 
-        <label class="receipt-row">
-          <input type="checkbox" id="want-receipt" checked style="width:18px;height:18px;flex-shrink:0;border:1.5px solid var(--grey3);border-radius:5px;appearance:none;-webkit-appearance:none;background:var(--grey1);cursor:pointer;transition:all .15s;position:relative;" />
-          <div>
-            <div class="receipt-label">Send me an official contribution receipt</div>
-            <div class="receipt-sub">Emailed immediately upon processing</div>
-          </div>
-        </label>
+
       </div>
 
       <div class="btn-row">
@@ -510,43 +555,93 @@
 
   </div><!-- /form-col -->
 
-  <!-- SIDEBAR -->
+  <!-- SIDEBAR: JOURNEY ROADMAP -->
   <div class="sidebar">
+
+    <!-- AMOUNT SUMMARY CARD -->
     <div class="summary-card">
-      <div class="summary-title">Donation summary</div>
-      <div class="progress-steps">
-        <div class="progress-pip active" id="pip-1"></div>
-        <div class="progress-pip" id="pip-2"></div>
-        <div class="progress-pip" id="pip-3"></div>
-      </div>
+      <div class="summary-title">Your donation</div>
       <div class="summary-amount" id="sum-amount">$100</div>
-      <div class="summary-amount-sub">One-time contribution</div>
+      <div class="summary-amount-sub">One-time contribution to John Doe 2026</div>
       <div class="summary-rows">
         <div class="summary-row">
           <span class="summary-row-label">Contributor</span>
           <span class="summary-row-value" id="sum-name">—</span>
         </div>
         <div class="summary-row">
-          <span class="summary-row-label">Candidate</span>
-          <span class="summary-row-value">John Doe</span>
-        </div>
-        <div class="summary-row">
-          <span class="summary-row-label">Office</span>
-          <span class="summary-row-value">Mayor, Your City</span>
-        </div>
-        <div class="summary-row">
           <span class="summary-row-label">Remaining limit</span>
           <span class="summary-row-value green" id="sum-remaining">$1,100 left</span>
         </div>
-
-
       </div>
-      <div class="secure-note" style="margin-top:18px;">
+      <div class="secure-note" style="margin-top:16px;">
         <span class="secure-dot"></span>
-        Encrypted · Municipal Elections Act compliant · Publicly disclosed
+        Encrypted · Municipal Elections Act compliant
       </div>
     </div>
 
+    <!-- JOURNEY ROADMAP -->
+    <div class="journey-card">
+      <div class="journey-title">Your donation journey</div>
+
+      <div class="journey-step" id="journey-1">
+        <div class="journey-left">
+          <div class="journey-circle" id="jc-1">1</div>
+          <div class="journey-line" id="jl-1"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-step-label">Amount &amp; Info</div>
+          <div class="journey-step-desc">Choose your amount and provide your contact and address details.</div>
+          <div class="journey-check" id="jcheck-1"></div>
+        </div>
+      </div>
+
+      <div class="journey-step" id="journey-2">
+        <div class="journey-left">
+          <div class="journey-circle" id="jc-2">2</div>
+          <div class="journey-line" id="jl-2"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-step-label">Declarations</div>
+          <div class="journey-step-desc">Confirm your eligibility under the Municipal Elections Act, 1996.</div>
+          <div class="journey-check" id="jcheck-2"></div>
+        </div>
+      </div>
+
+      <div class="journey-step" id="journey-3">
+        <div class="journey-left">
+          <div class="journey-circle" id="jc-3">3</div>
+          <div class="journey-line" id="jl-3" style="display:none;"></div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-step-label">Payment</div>
+          <div class="journey-step-desc">Pay securely by credit card, digital cheque, or e-Transfer.</div>
+          <div class="journey-check" id="jcheck-3"></div>
+        </div>
+      </div>
+
+      <div class="journey-step" id="journey-4" style="opacity:0.45;">
+        <div class="journey-left">
+          <div class="journey-circle" id="jc-4" style="font-size:14px;">✓</div>
+        </div>
+        <div class="journey-content">
+          <div class="journey-step-label">Confirmation</div>
+          <div class="journey-step-desc">Receive your official contribution receipt by email.</div>
+        </div>
+      </div>
+
+      <!-- RECEIPT BUTTON -->
+      <div id="receipt-btn-wrap" style="margin-top:18px;display:none;">
+        <label style="display:flex;align-items:center;gap:10px;background:var(--grey1);border:1px solid var(--grey2);border-radius:var(--radius-md);padding:12px 14px;cursor:pointer;">
+          <input type="checkbox" id="want-receipt" checked style="width:16px;height:16px;flex-shrink:0;border:1.5px solid var(--grey3);border-radius:4px;appearance:none;-webkit-appearance:none;background:white;cursor:pointer;position:relative;transition:all .15s;" />
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--black);">Email me a contribution receipt</div>
+            <div style="font-size:11px;color:var(--grey4);margin-top:2px;">Sent immediately upon processing</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE INFO -->
     <div class="filing-card">
       <div class="filing-toggle" onclick="toggleFiling(this)" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
         <div class="filing-title">How your data is used</div>
@@ -571,9 +666,10 @@
         </div>
       </div>
     </div>
-  </div>
 
-</div><!-- /main -->
+  </div><!-- /sidebar -->
+
+
 
 <footer>
   <div class="footer-inner">
@@ -657,8 +753,44 @@
       }, 50);
     }
 
+    // Update journey roadmap
+    updateJourney(step);
+
+    // Show receipt button only on payment step
+    const rbw = document.getElementById('receipt-btn-wrap');
+    if (rbw) rbw.style.display = step === 3 ? 'block' : 'none';
+
+    // Move want-receipt checkbox reference — only shown in sidebar on step 3
     currentStep = step;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateJourney(step) {
+    const steps = [1, 2, 3, 4];
+    steps.forEach(function(i) {
+      const el    = document.getElementById('journey-' + i);
+      const circ  = document.getElementById('jc-' + i);
+      const line  = document.getElementById('jl-' + i);
+      const check = document.getElementById('jcheck-' + i);
+      if (!el) return;
+      el.classList.remove('active', 'done');
+      el.style.opacity = '';
+      if (i < step) {
+        el.classList.add('done');
+        if (circ) circ.textContent = '✓';
+        if (check) check.textContent = 'Completed ✓';
+        if (line) line.style.background = 'var(--green)';
+      } else if (i === step) {
+        el.classList.add('active');
+        if (circ) circ.textContent = i < 4 ? i : '✓';
+        if (check) check.textContent = '';
+        if (line) line.style.background = '';
+      } else {
+        if (circ) circ.textContent = i < 4 ? i : '✓';
+        if (check) check.textContent = '';
+        if (i === 4 && step < 4) el.style.opacity = '0.4';
+      }
+    });
   }
 
   // ── Declarations ─────────────────────────────────────────────────────────
@@ -718,6 +850,17 @@
 
   // ── Submit ────────────────────────────────────────────────────────────────
   function handleSubmit() {
+    // Guard: must have completed declarations before authorizing
+    const declChecks = document.querySelectorAll('.decl');
+    const declDone = Array.from(declChecks).every(c => c.checked);
+    if (!declDone) {
+      goTo(2);
+      setTimeout(function() {
+        document.getElementById('alert-decl').style.display = 'block';
+        document.getElementById('alert-decl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 400);
+      return;
+    }
     const txId  = 'TX-2026-' + Math.floor(100000 + Math.random() * 900000);
     const first = document.getElementById('f-first').value || '';
     const last  = document.getElementById('f-last').value  || '';
@@ -793,7 +936,9 @@
 
   // ── Init ──────────────────────────────────────────────────────────────────
   syncSidebar();
+  updateJourney(1);
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
+</div><!-- /main -->

@@ -449,7 +449,20 @@ function goTo(step) {
 function handleCta() {
   if (currentStep === 1) goTo(2);
   else if (currentStep === 2) validateDecl();
-  else if (currentStep === 3) handleSubmit();
+  else if (currentStep === 3) {
+    // Double-check declarations before authorizing
+    var declChecks = document.querySelectorAll('.decl');
+    var declDone = Array.from(declChecks).every(function(c) { return c.checked; });
+    if (!declDone) {
+      goTo(2);
+      setTimeout(function() {
+        document.getElementById('alert-decl').style.display = 'block';
+        document.getElementById('alert-decl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 400);
+      return;
+    }
+    handleSubmit();
+  }
 }
 
 function selectAll() {
@@ -503,6 +516,17 @@ function fmtExp(input) {
 }
 
 function handleSubmit() {
+  // Guard: declarations must be complete before authorizing
+  var declChecks = document.querySelectorAll('.decl');
+  var declDone = Array.from(declChecks).every(function(c) { return c.checked; });
+  if (!declDone) {
+    goTo(2);
+    setTimeout(function() {
+      document.getElementById('alert-decl').style.display = 'block';
+      document.getElementById('alert-decl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 400);
+    return;
+  }
   var txId  = 'TX-2026-' + Math.floor(100000 + Math.random() * 900000);
   var first = document.getElementById('f-first').value || '';
   var last  = document.getElementById('f-last').value  || '';
